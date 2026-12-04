@@ -28,16 +28,47 @@ public class Startup(IConfiguration configuration)
         challenge.MaxLength = 5;
       });
 
+    // Behind a reverse proxy / load balancer, take the client IP from X-Forwarded-For. Only proxies listed in
+    // KnownProxies/KnownNetworks are trusted (loopback by default): add yours, otherwise all clients share one IP.
+    _ = services.Configure<ForwardedHeadersOptions>(options =>
+      options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
+
     // Limit how many challenges / answers a single client can request: makes brute force and solver farms expensive.
     _ = services.AddRateLimiter(options =>
     {
       options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
       _ = options.AddPolicy(CaptchaRateLimitPolicy, httpContext => RateLimitPartition.GetFixedWindowLimiter(
-        httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        ClientPartitionKey(httpContext),
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+
+      // Cap concurrent work for everyone, so rotating addresses can't exhaust the CPU with GIF rendering.
+      options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(_ => RateLimitPartition.GetConcurrencyLimiter(
+        "global",
+        _ => new ConcurrencyLimiterOptions { PermitLimit = Environment.ProcessorCount * 4, QueueLimit = 200 }));
     });
 
     _ = services.AddRazorPages();
+  }
+
+  /// <summary>
+  /// Rate-limit key per client: the IPv4 address, or the /64 prefix for IPv6 (one host usually controls a whole /64,
+  /// so per-address limits would be trivial to bypass).
+  /// </summary>
+  public static string ClientPartitionKey(HttpContext context)
+  {
+    var address = context.Connection.RemoteIpAddress;
+    if (address is null)
+      return "unknown";
+
+    if (address.IsIPv4MappedToIPv6)
+      address = address.MapToIPv4();
+
+    if (address.AddressFamily != AddressFamily.InterNetworkV6)
+      return address.ToString();
+
+    var bytes = address.GetAddressBytes();
+    Array.Clear(bytes, 8, 8);
+    return $"{new IPAddress(bytes)}/64";
   }
 
   // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -52,6 +83,7 @@ public class Startup(IConfiguration configuration)
       _ = app.UseExceptionHandler("/Error");
     }
 
+    _ = app.UseForwardedHeaders();
     _ = app.UseRouting();
     _ = app.UseRateLimiter();
 

@@ -1,5 +1,7 @@
 global using System;
 global using System.Linq;
+global using System.Net;
+global using System.Net.Sockets;
 global using System.Threading;
 global using System.Threading.RateLimiting;
 global using System.Threading.Tasks;
@@ -7,6 +9,7 @@ global using AspNetCoreWebAppSample.Models;
 global using Microsoft.AspNetCore.Builder;
 global using Microsoft.AspNetCore.Hosting;
 global using Microsoft.AspNetCore.Http;
+global using Microsoft.AspNetCore.HttpOverrides;
 global using Microsoft.AspNetCore.Mvc;
 global using Microsoft.AspNetCore.RateLimiting;
 global using Microsoft.Extensions.Configuration;
