@@ -16,6 +16,8 @@ public class Startup(IConfiguration configuration)
         // For a static image instead, use captcha.ApplyPreset(CaptchaDifficulty.Medium) and override any technique.
         _ = captcha.ApplyMotionPreset();
         captcha.FontFamilies = SampleFonts.Available;
+        captcha.MotionStyle = MotionStyle.OppositeScroll;
+        captcha.MotionDirection = MotionDirection.Up; // letters move left or right, background the other way
       },
       challenge =>
       {
