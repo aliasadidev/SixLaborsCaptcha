@@ -55,21 +55,27 @@ dotnet add package SixLaborsCaptcha.Mvc.Core --version 2.1.1
 
 ```csharp
 using System.IO;
-using SixLabors.ImageSharp;
 using SixLaborsCaptcha.Core;
 
-var captcha = new SixLaborsCaptchaModule(new SixLaborsCaptchaOptions
+// Motion captcha: an animated GIF where every single frame is pure noise,
+// so screenshot-based AI/OCR solvers see no text. Humans read it while it plays.
+var options = new SixLaborsCaptchaOptions
 {
-    DrawLines = 7,
-    TextColor = [Color.Blue, Color.Black],
-});
+    FontFamilies = ["DejaVu Sans", "Liberation Sans", "FreeSans"], // fonts installed on your machine
+}.ApplyMotionPreset();
+options.MotionDirection = MotionDirection.Any; // random direction per captcha
 
-var key = Extensions.GetUniqueKey(6);
+var captcha = new SixLaborsCaptchaModule(options);
+
+var key = Extensions.GetUniqueKey(4, 5, CaptchaAlphabets.ConfusableFree); // short, no look-alike characters
 var result = captcha.Generate(key);
-File.WriteAllBytes("six-labors-captcha.png", result);
+File.WriteAllBytes("six-labors-captcha.gif", result);
 ```
 
-![result](https://raw.githubusercontent.com/aliasadidev/SixLaborsCaptcha/master/samples/images/six-labors-captcha-3.png?raw=true "six-labors-captcha")
+![result](https://raw.githubusercontent.com/aliasadidev/SixLaborsCaptcha/master/samples/images/six-labors-captcha-motion.gif?raw=true "six-labors-captcha")
+
+> Open the GIF in a browser: a paused frame or screenshot is supposed to look like noise.
+> For a classic static PNG instead, drop `ApplyMotionPreset()` (optionally use `ApplyPreset(CaptchaDifficulty.Medium)`).
 
 ### ASP.NET Core (`SixLaborsCaptcha.Mvc.Core`)
 
