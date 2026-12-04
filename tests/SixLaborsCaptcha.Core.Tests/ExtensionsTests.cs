@@ -56,5 +56,27 @@ public class ExtensionsTests
       Assert.InRange(value, (float)min, (float)max);
     }
   }
+
+  [Fact]
+  public void GetUniqueKey_WithLengthRange_ReturnsKeysWithinRangeFromAlphabet()
+  {
+    var alphabet = CaptchaAlphabets.ConfusableFree;
+    var keys = Enumerable.Range(0, 300).Select(_ => Extensions.GetUniqueKey(4, 7, alphabet)).ToList();
+
+    Assert.All(keys, key =>
+    {
+      Assert.InRange(key.Length, 4, 7);
+      Assert.All(key, c => Assert.Contains(c, alphabet));
+    });
+    Assert.Equal([4, 5, 6, 7], keys.Select(k => k.Length).Distinct().Order());
+  }
+
+  [Fact]
+  public void GetUniqueKey_WithMaxSizeBelowMinSize_Throws()
+    => Assert.Throws<ArgumentOutOfRangeException>(() => Extensions.GetUniqueKey(6, 5));
+
+  [Fact]
+  public void GetUniqueKey_WithEmptyAlphabet_Throws()
+    => Assert.Throws<ArgumentException>(() => Extensions.GetUniqueKey(6, []));
 }
 

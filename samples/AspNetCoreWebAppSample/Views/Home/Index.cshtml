@@ -1,15 +1,36 @@
-﻿@{
+@model AspNetCoreWebAppSample.Models.CaptchaViewModel
+@{
     ViewData["Title"] = "SixLaborsCaptcha";
-	
 }
 
-	<div class="text-center">
-		<h1 class="display-4">Welcome to SixLaborsCaptcha</h1>
-		<img src='@Url.Action("GetCaptchaImage","Home")?v1' />
-		<br />
-		<img src='@Url.Action("GetCaptchaImage","Home")?v2' />
-		<br />
-		<img src='@Url.Action("GetCaptchaImage","Home")?v3' />
-		<br />
-		<img src='@Url.Action("GetCaptchaImage","Home")?v4' />
-	</div>
+<div class="text-center">
+    <h1 class="display-4">Welcome to SixLaborsCaptcha</h1>
+
+    <h2>Protected form (motion captcha, single-use, expires in 2 minutes)</h2>
+    @if (Model.Message is not null)
+    {
+        <p style="color:@(Model.LastAnswerValid == true ? "green" : "red")">@Model.Message</p>
+    }
+    <form method="post" action="@Url.Action("Index", "Home")">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="challengeId" value="@Model.ChallengeId" />
+        @* Shown at 2x: motion captchas are much easier to read when scaled up. *@
+        <img src="@Model.ImageDataUrl" alt="Captcha" style="width:480px;image-rendering:pixelated" />
+        <br />
+        <input type="text" name="answer" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+        <button type="submit">Verify</button>
+    </form>
+
+    <h2>Difficulty presets (preview only)</h2>
+    @foreach (var difficulty in Enum.GetValues<SixLaborsCaptcha.Core.CaptchaDifficulty>())
+    {
+        <div>
+            <strong>@difficulty</strong><br />
+            <img src='@Url.Action("GetCaptchaImage", "Home", new { difficulty })' alt="@difficulty captcha" />
+        </div>
+    }
+    <div>
+        <strong>Motion (ApplyMotionPreset)</strong><br />
+        <img src='@Url.Action("GetCaptchaImage", "Home", new { motion = true })' alt="Motion captcha" style="width:480px;image-rendering:pixelated" />
+    </div>
+</div>

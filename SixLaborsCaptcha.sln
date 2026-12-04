@@ -21,6 +21,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SixLaborsCaptcha.Core.Tests
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SixLaborsCaptcha.Mvc.Core.Tests", "tests\SixLaborsCaptcha.Mvc.Core.Tests\SixLaborsCaptcha.Mvc.Core.Tests.csproj", "{4D38FD15-9ABF-4ED3-BDFC-401EB6C79510}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{07C2787E-EAC7-C090-1BA3-A61EC2A24D84}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SixLaborsCaptcha.Evaluation", "tools\SixLaborsCaptcha.Evaluation\SixLaborsCaptcha.Evaluation.csproj", "{C5350A21-18AA-457D-9092-51BD542CA0AC}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -103,6 +107,18 @@ Global
 		{4D38FD15-9ABF-4ED3-BDFC-401EB6C79510}.Release|x64.Build.0 = Release|Any CPU
 		{4D38FD15-9ABF-4ED3-BDFC-401EB6C79510}.Release|x86.ActiveCfg = Release|Any CPU
 		{4D38FD15-9ABF-4ED3-BDFC-401EB6C79510}.Release|x86.Build.0 = Release|Any CPU
+		{C5350A21-18AA-457D-9092-51BD542CA0AC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C5350A21-18AA-457D-9092-51BD542CA0AC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C5350A21-18AA-457D-9092-51BD542CA0AC}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{C5350A21-18AA-457D-9092-51BD542CA0AC}.Debug|x64.Build.0 = Debug|Any CPU
+		{C5350A21-18AA-457D-9092-51BD542CA0AC}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{C5350A21-18AA-457D-9092-51BD542CA0AC}.Debug|x86.Build.0 = Debug|Any CPU
+		{C5350A21-18AA-457D-9092-51BD542CA0AC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C5350A21-18AA-457D-9092-51BD542CA0AC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C5350A21-18AA-457D-9092-51BD542CA0AC}.Release|x64.ActiveCfg = Release|Any CPU
+		{C5350A21-18AA-457D-9092-51BD542CA0AC}.Release|x64.Build.0 = Release|Any CPU
+		{C5350A21-18AA-457D-9092-51BD542CA0AC}.Release|x86.ActiveCfg = Release|Any CPU
+		{C5350A21-18AA-457D-9092-51BD542CA0AC}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -114,6 +130,7 @@ Global
 		{3F6DF651-07F7-4409-98F2-5E5804348B4F} = {0C41BA56-8E5A-4FC3-97F2-2B78265D81AA}
 		{8E8F904C-E418-4A45-AED8-B48E51497681} = {40A809F0-84F5-4C33-AAC8-EF6532A35771}
 		{4D38FD15-9ABF-4ED3-BDFC-401EB6C79510} = {40A809F0-84F5-4C33-AAC8-EF6532A35771}
+		{C5350A21-18AA-457D-9092-51BD542CA0AC} = {07C2787E-EAC7-C090-1BA3-A61EC2A24D84}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {C727C368-D38B-4E87-891F-C3846DE87A45}

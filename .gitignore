@@ -85,3 +85,6 @@ packages
 # Ignore Development Environment Configurations
 #**/*.Development.json
 .idea/*
+# Images written by samples/ConsoleAppSample when it runs
+samples/ConsoleAppSample/*.png
+samples/ConsoleAppSample/*.gif

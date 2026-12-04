@@ -1,8 +1,12 @@
 global using System;
+global using System.Collections.Concurrent;
+global using System.Threading;
+global using System.Threading.Tasks;
+global using Microsoft.Extensions.Caching.Distributed;
 global using Microsoft.Extensions.DependencyInjection;
 global using SixLabors.Fonts;
 global using SixLabors.ImageSharp;
 global using SixLabors.ImageSharp.Formats.Jpeg;
+global using SixLabors.ImageSharp.Formats.Png;
 global using SixLaborsCaptcha.Core;
 global using Xunit;
-
