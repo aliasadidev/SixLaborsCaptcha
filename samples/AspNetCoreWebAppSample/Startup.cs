@@ -8,14 +8,9 @@ using SixLaborsCaptcha.Mvc.Core;
 
 namespace AspNetCoreWebAppSample;
 
-#pragma warning disable IDE0300
-#pragma warning disable IDE0290
-
-public class Startup
+public class Startup(IConfiguration configuration)
 {
-  public Startup(IConfiguration configuration)
-    => Configuration = configuration;
-  public IConfiguration Configuration { get; }
+  public IConfiguration Configuration { get; } = configuration;
 
   // This method gets called by the runtime. Use this method to add services to the container.
   public void ConfigureServices(IServiceCollection services)
@@ -23,7 +18,7 @@ public class Startup
     services.AddSixLabCaptcha(x =>
     {
       x.DrawLines = 5;
-      x.TextColor = new Color[] { Color.Gray, Color.Gray };
+      x.TextColor = [Color.Gray, Color.Gray];
     });
 
     services.AddRazorPages();
