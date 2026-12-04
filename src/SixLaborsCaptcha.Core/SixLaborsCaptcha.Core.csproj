@@ -8,7 +8,6 @@
     <PackageDescription>Generate captcha with SixLabors' libraries on .NET (run in both Windows and Linux environments)</PackageDescription>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <SixLaborsLicenseFile>..\..\sixlabors.lic</SixLaborsLicenseFile>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="SixLabors.ImageSharp" Version="3.2.1" />
