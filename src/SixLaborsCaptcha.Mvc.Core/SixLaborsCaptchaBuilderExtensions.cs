@@ -1,8 +1,3 @@
-using System;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using SixLaborsCaptcha.Core;
-
 namespace SixLaborsCaptcha.Mvc.Core;
 
 public static class SixLaborsCaptchaBuilderExtensions

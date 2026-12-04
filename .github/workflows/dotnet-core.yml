@@ -1,10 +1,11 @@
-name: publish to nuget package manager
+name: Build, Test, and Publish NuGet Packages
 
 on:
   push:
     branches: [master]
-#   pull_request:
-#     branches: [ master ]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
 
 jobs:
   build-and-test:
@@ -14,12 +15,13 @@ jobs:
       id-token: write
 
     steps:
-      - uses: actions/checkout@v2
-      - name: Setup publish
-        uses: actions/setup-dotnet@v1
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDKs
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: |
-            6.0.x
             8.0.x
             10.0.x
 
@@ -53,12 +55,14 @@ jobs:
         id: nuget-login
         uses: NuGet/login@v1
         with:
-          PROJECT_FILE_PATH: src/SixLaborsCaptcha.Core/SixLaborsCaptcha.Core.csproj
-          NUGET_KEY: ${{secrets.NUGET_API_KEY}}
-      - name: Publish SixLaborsCaptcha.Mvc.Core
-        uses: brandedoutcast/publish-nuget@v2.5.2
-        with:
-          PROJECT_FILE_PATH: src/SixLaborsCaptcha.Mvc.Core/SixLaborsCaptcha.Mvc.Core.csproj
-          NUGET_KEY: ${{secrets.NUGET_API_KEY}}
-#    - name: Test
-#      run: dotnet test --no-restore --verbosity normal
+          user: aliasadidev
+
+      - name: Publish NuGet packages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+        run: |
+          dotnet nuget push "./artifacts/*.nupkg" \
+            --api-key "$NUGET_API_KEY" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
