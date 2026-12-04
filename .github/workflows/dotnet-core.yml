@@ -7,8 +7,11 @@ on:
 #     branches: [ master ]
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  build-and-test:
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      id-token: write
 
     steps:
       - uses: actions/checkout@v2
@@ -18,12 +21,37 @@ jobs:
           dotnet-version: |
             6.0.x
             8.0.x
-      - name: Install dependencies
-        run: dotnet restore
-      - name: Build
-        run: dotnet build --configuration Release --no-restore
-      - name: Publish SixLaborsCaptcha.Core
-        uses: brandedoutcast/publish-nuget@v2.5.2
+            10.0.x
+
+      - name: Ensure Linux system font is available for tests
+        run: |
+          if ! fc-list : family 2>/dev/null | grep -qx "DejaVu Sans"; then
+            sudo apt-get update
+            sudo apt-get install -y fonts-dejavu-core
+          fi
+
+      - name: Restore dependencies
+        run: dotnet restore SixLaborsCaptcha.sln
+
+      - name: Verify code formatting
+        run: dotnet format SixLaborsCaptcha.sln --verify-no-changes --no-restore
+
+      - name: Build solution
+        run: dotnet build SixLaborsCaptcha.sln --configuration Release --no-restore
+
+      - name: Run unit tests
+        run: dotnet test SixLaborsCaptcha.sln --configuration Release --no-build --verbosity normal
+
+      - name: Pack NuGet packages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        run: |
+          dotnet pack src/SixLaborsCaptcha.Core/SixLaborsCaptcha.Core.csproj --configuration Release --no-build --output ./artifacts
+          dotnet pack src/SixLaborsCaptcha.Mvc.Core/SixLaborsCaptcha.Mvc.Core.csproj --configuration Release --no-build --output ./artifacts
+
+      - name: Authenticate to NuGet.org (Trusted Publishing)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        id: nuget-login
+        uses: NuGet/login@v1
         with:
           PROJECT_FILE_PATH: src/SixLaborsCaptcha.Core/SixLaborsCaptcha.Core.csproj
           NUGET_KEY: ${{secrets.NUGET_API_KEY}}
