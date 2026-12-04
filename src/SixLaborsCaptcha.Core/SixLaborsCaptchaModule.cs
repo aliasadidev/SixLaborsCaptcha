@@ -10,9 +10,10 @@ using SixLabors.ImageSharp.Processing;
 
 namespace SixLaborsCaptcha.Core;
 
-public class SixLaborsCaptchaModule(SixLaborsCaptchaOptions options) : ISixLaborsCaptchaModule
+public class SixLaborsCaptchaModule : ISixLaborsCaptchaModule
 {
-  private readonly SixLaborsCaptchaOptions _options = options;
+  private readonly SixLaborsCaptchaOptions _options;
+  public SixLaborsCaptchaModule(SixLaborsCaptchaOptions options) => _options = options;
 
   public byte[] Generate(string stringText)
   {
@@ -36,7 +37,7 @@ public class SixLaborsCaptchaModule(SixLaborsCaptchaOptions options) : ISixLabor
       }
 
       // add rotation
-      var rotation = GetRotation();
+      var rotation = getRotation();
       imgText.Mutate(ctx => ctx.Transform(rotation));
 
       // add the dynamic image to original image
@@ -54,7 +55,7 @@ public class SixLaborsCaptchaModule(SixLaborsCaptchaOptions options) : ISixLabor
         img.Mutate(ctx =>
                   ctx.DrawLine(_options.DrawLinesColor[random.Next(0, _options.DrawLinesColor.Length)],
                                 Extensions.GenerateNextFloat(_options.MinLineThickness, _options.MaxLineThickness),
-                                [new(x0, y0), new(x1, y1)])
+                                new PointF[] { new(x0, y0), new(x1, y1) })
                   );
       });
 
@@ -67,7 +68,7 @@ public class SixLaborsCaptchaModule(SixLaborsCaptchaOptions options) : ISixLabor
         img.Mutate(
                       ctx => ctx
                           .DrawLine(_options.NoiseRateColor[random.Next(0, _options.NoiseRateColor.Length)],
-                          Extensions.GenerateNextFloat(0.5, 1.5), [new Vector2(x0, y0), new Vector2(x0, y0)])
+                          Extensions.GenerateNextFloat(0.5, 1.5), new PointF[] { new Vector2(x0, y0), new Vector2(x0, y0) })
                   );
       });
 
@@ -84,7 +85,7 @@ public class SixLaborsCaptchaModule(SixLaborsCaptchaOptions options) : ISixLabor
 
   }
 
-  private AffineTransformBuilder GetRotation()
+  private AffineTransformBuilder getRotation()
   {
     var random = new Random();
     var builder = new AffineTransformBuilder();

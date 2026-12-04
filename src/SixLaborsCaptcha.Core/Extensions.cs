@@ -21,7 +21,7 @@ public static class Extensions
   }
 
 
-  private static readonly char[] Chars = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVXYZW23456789".ToCharArray();
+  private static readonly char[] chars = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVXYZW23456789".ToCharArray();
   public static string GetUniqueKey(int size)
   {
     var data = new byte[4 * size];
@@ -33,8 +33,8 @@ public static class Extensions
     for (var i = 0; i < size; i++)
     {
       var rnd = BitConverter.ToUInt32(data, i * 4);
-      var idx = rnd % Chars.Length;
-      result.Append(Chars[idx]);
+      var idx = rnd % chars.Length;
+      result.Append(chars[idx]);
     }
 
     return result.ToString();

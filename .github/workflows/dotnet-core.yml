@@ -1,33 +1,31 @@
-name: Build, Test, and Publish NuGet Packages
+name: publish to nuget package manager
 
 on:
   push:
     branches: [master]
-  pull_request:
-    branches: [master]
-  workflow_dispatch:
+#   pull_request:
+#     branches: [ master ]
 
 jobs:
   build-and-test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       id-token: write
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup .NET SDKs
-        uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v2
+      - name: Setup publish
+        uses: actions/setup-dotnet@v1
         with:
           dotnet-version: |
+            6.0.x
             8.0.x
             10.0.x
 
       - name: Ensure Linux system font is available for tests
         run: |
-          if [ -z "$(fc-list 2>/dev/null)" ]; then
+          if ! fc-list : family 2>/dev/null | grep -qx "DejaVu Sans"; then
             sudo apt-get update
             sudo apt-get install -y fonts-dejavu-core
           fi
@@ -55,14 +53,12 @@ jobs:
         id: nuget-login
         uses: NuGet/login@v1
         with:
-          user: aliasadidev
-
-      - name: Publish NuGet packages
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-        env:
-          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
-        run: |
-          dotnet nuget push "./artifacts/*.nupkg" \
-            --api-key "$NUGET_API_KEY" \
-            --source https://api.nuget.org/v3/index.json \
-            --skip-duplicate
+          PROJECT_FILE_PATH: src/SixLaborsCaptcha.Core/SixLaborsCaptcha.Core.csproj
+          NUGET_KEY: ${{secrets.NUGET_API_KEY}}
+      - name: Publish SixLaborsCaptcha.Mvc.Core
+        uses: brandedoutcast/publish-nuget@v2.5.2
+        with:
+          PROJECT_FILE_PATH: src/SixLaborsCaptcha.Mvc.Core/SixLaborsCaptcha.Mvc.Core.csproj
+          NUGET_KEY: ${{secrets.NUGET_API_KEY}}
+#    - name: Test
+#      run: dotnet test --no-restore --verbosity normal
