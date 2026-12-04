@@ -1,6 +1,3 @@
-using Microsoft.AspNetCore.Mvc;
-using SixLaborsCaptcha.Core;
-
 namespace AspNetCoreWebAppSample.Controllers;
 
 public class HomeController : Controller

@@ -1,11 +1,3 @@
-using System;
-using Microsoft.Extensions.DependencyInjection;
-using SixLabors.Fonts;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Jpeg;
-using SixLaborsCaptcha.Core;
-using Xunit;
-
 namespace SixLaborsCaptcha.Mvc.Core.Tests;
 
 public class SixLaborsCaptchaBuilderExtensionsTests
@@ -54,13 +46,13 @@ public class SixLaborsCaptchaBuilderExtensionsTests
   public void AddSixLabCaptcha_RegistersModuleAsSingleton()
   {
     var services = new ServiceCollection();
-    services.AddSixLabCaptcha();
+    _ = services.AddSixLabCaptcha();
 
     using var provider = services.BuildServiceProvider();
     var first = provider.GetRequiredService<ISixLaborsCaptchaModule>();
     var second = provider.GetRequiredService<ISixLaborsCaptchaModule>();
 
-    Assert.IsType<SixLaborsCaptchaModule>(first);
+    _ = Assert.IsType<SixLaborsCaptchaModule>(first);
     Assert.Same(first, second);
   }
 
@@ -68,7 +60,7 @@ public class SixLaborsCaptchaBuilderExtensionsTests
   public void AddSixLabCaptcha_WithSetupAction_AppliesConfiguredOptions()
   {
     var services = new ServiceCollection();
-    services.AddSixLabCaptcha(options =>
+    _ = services.AddSixLabCaptcha(options =>
     {
       options.FontFamilies = [AvailableFontFamily];
       options.Width = 240;
@@ -93,13 +85,13 @@ public class SixLaborsCaptchaBuilderExtensionsTests
   public void AddSixLabCaptcha_CalledTwice_PreservesFirstRegistration()
   {
     var services = new ServiceCollection();
-    services.AddSixLabCaptcha(options =>
+    _ = services.AddSixLabCaptcha(options =>
     {
       options.FontFamilies = [AvailableFontFamily];
       options.Width = 200;
       options.Height = 60;
     });
-    services.AddSixLabCaptcha(options =>
+    _ = services.AddSixLabCaptcha(options =>
     {
       options.FontFamilies = [AvailableFontFamily];
       options.Width = 300;

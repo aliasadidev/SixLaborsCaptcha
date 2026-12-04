@@ -89,7 +89,7 @@ dotnet_style_qualification_for_event = false:warning
 dotnet_style_predefined_type_for_locals_parameters_members = true:warning
 dotnet_style_predefined_type_for_member_access = true:warning
 # Modifier preferences
-dotnet_style_require_accessibility_modifiers = always:warning
+dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
 csharp_preferred_modifier_order = public, private, protected, internal, static, extern, new, virtual, abstract, sealed, override, readonly, unsafe, volatile, async:warning
 visual_basic_preferred_modifier_order = Partial, Default, Private, Protected, Public, Friend, NotOverridable, Overridable, MustOverride, Overloads, Overrides, MustInherit, NotInheritable, Static, Shared, Shadows, ReadOnly, WriteOnly, Dim, Const, WithEvents, Widening, Narrowing, Custom, Async:warning
 dotnet_style_readonly_field = true:warning
@@ -458,6 +458,12 @@ dotnet_naming_rule.parameters_rule.severity = warning
 [*.cs]
 csharp_style_namespace_declarations = file_scoped:error
 dotnet_diagnostic.IDE0161.severity = error
+dotnet_style_prefer_collection_expression = when_types_loosely_match:warning
+dotnet_diagnostic.IDE0300.severity = warning
+dotnet_diagnostic.IDE0301.severity = warning
+dotnet_diagnostic.IDE0305.severity = warning
+csharp_style_prefer_primary_constructors = true:warning
+dotnet_diagnostic.IDE0290.severity = warning
 resharper_csharp_wrap_before_declaration_rpar = true
 
 resharper_csharp_max_initializer_elements_on_line = 0
@@ -466,4 +472,11 @@ resharper_csharp_align_linq_query = true
 resharper_csharp_parentheses_redundancy_style = remove_if_not_clarifies_precedence
 
 [*.cs]
+dotnet_diagnostic.IDE0005.severity = warning
 dotnet_diagnostic.IDE0051.severity = silent
+
+[src/SixLaborsCaptcha.Core/EncoderTypes.cs]
+dotnet_diagnostic.IDE0130.severity = none
+
+[tests/**/*.cs]
+dotnet_diagnostic.CA1707.severity = none

@@ -1,10 +1,3 @@
-using System;
-using SixLabors.Fonts;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Jpeg;
-using SixLabors.ImageSharp.Formats.Png;
-using Xunit;
-
 namespace SixLaborsCaptcha.Core.Tests;
 
 public class SixLaborsCaptchaModuleTests
@@ -121,6 +114,6 @@ public class SixLaborsCaptchaModuleTests
     };
     var module = new SixLaborsCaptchaModule(options);
 
-    Assert.Throws<FontFamilyNotFoundException>(() => module.Generate("TEST"));
+    _ = Assert.Throws<FontFamilyNotFoundException>(() => module.Generate("TEST"));
   }
 }
