@@ -24,5 +24,42 @@ public class SixLaborsCaptchaOptionsTests
     Assert.NotEmpty(options.NoiseRateColor);
     Assert.NotEmpty(options.BackgroundColor);
   }
+
+  [Fact]
+  public void ApplyPreset_Legacy_ResetsAntiAiSettingsButKeepsAppearance()
+  {
+    var defaults = new SixLaborsCaptchaOptions();
+    var options = new SixLaborsCaptchaOptions { FontFamilies = ["Custom"], Width = 300 }.ApplyPreset(CaptchaDifficulty.Hard);
+
+    _ = options.ApplyPreset(CaptchaDifficulty.Legacy);
+
+    Assert.Equal(["Custom"], options.FontFamilies);
+    Assert.Equal((ushort)300, options.Width);
+    Assert.Equal(defaults.DrawLines, options.DrawLines);
+    Assert.Equal(defaults.NoiseRate, options.NoiseRate);
+    Assert.False(options.RandomFontPerCharacter);
+    Assert.Equal(0, options.MaxCharacterRotationDegrees);
+    Assert.Equal(0, options.CharacterOverlap);
+    Assert.Equal(0, options.WarpAmplitude);
+    Assert.Equal(0, options.InterferenceCurves);
+    Assert.Equal(0, options.DecoyCharacters);
+    Assert.Equal(0, options.GaussianNoiseSigma);
+    Assert.Equal(0, options.HollowCharacterProbability);
+    Assert.Equal(0, options.OcclusionShapes);
+  }
+
+  [Fact]
+  public void ApplyPreset_AllowsOverridingIndividualSettings()
+  {
+    var options = new SixLaborsCaptchaOptions().ApplyPreset(CaptchaDifficulty.Hard);
+    options.DecoyCharacters = 0;
+
+    Assert.Equal(0, options.DecoyCharacters);
+    Assert.True(options.InterferenceCurves > 0);
+  }
+
+  [Fact]
+  public void ApplyPreset_WithUnknownDifficulty_Throws()
+    => Assert.Throws<ArgumentOutOfRangeException>(() => new SixLaborsCaptchaOptions().ApplyPreset((CaptchaDifficulty)99));
 }
 

@@ -1,8 +1,11 @@
 global using System;
+global using System.Collections.Generic;
 global using System.Linq;
+global using System.Threading.Tasks;
 global using SixLabors.Fonts;
 global using SixLabors.ImageSharp;
+global using SixLabors.ImageSharp.Formats.Gif;
 global using SixLabors.ImageSharp.Formats.Jpeg;
 global using SixLabors.ImageSharp.Formats.Png;
+global using SixLabors.ImageSharp.PixelFormats;
 global using Xunit;
-
