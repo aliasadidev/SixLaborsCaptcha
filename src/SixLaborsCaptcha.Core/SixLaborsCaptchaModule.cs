@@ -10,10 +10,9 @@ using SixLabors.ImageSharp.Processing;
 
 namespace SixLaborsCaptcha.Core;
 
-public class SixLaborsCaptchaModule : ISixLaborsCaptchaModule
+public class SixLaborsCaptchaModule(SixLaborsCaptchaOptions options) : ISixLaborsCaptchaModule
 {
-  private readonly SixLaborsCaptchaOptions _options;
-  public SixLaborsCaptchaModule(SixLaborsCaptchaOptions options) => _options = options;
+  private readonly SixLaborsCaptchaOptions _options = options;
 
   public byte[] Generate(string stringText)
   {
@@ -37,7 +36,7 @@ public class SixLaborsCaptchaModule : ISixLaborsCaptchaModule
       }
 
       // add rotation
-      var rotation = getRotation();
+      var rotation = GetRotation();
       imgText.Mutate(ctx => ctx.Transform(rotation));
 
       // add the dynamic image to original image
@@ -55,7 +54,7 @@ public class SixLaborsCaptchaModule : ISixLaborsCaptchaModule
         img.Mutate(ctx =>
                   ctx.DrawLine(_options.DrawLinesColor[random.Next(0, _options.DrawLinesColor.Length)],
                                 Extensions.GenerateNextFloat(_options.MinLineThickness, _options.MaxLineThickness),
-                                new PointF[] { new(x0, y0), new(x1, y1) })
+                                [new(x0, y0), new(x1, y1)])
                   );
       });
 
@@ -68,7 +67,7 @@ public class SixLaborsCaptchaModule : ISixLaborsCaptchaModule
         img.Mutate(
                       ctx => ctx
                           .DrawLine(_options.NoiseRateColor[random.Next(0, _options.NoiseRateColor.Length)],
-                          Extensions.GenerateNextFloat(0.5, 1.5), new PointF[] { new Vector2(x0, y0), new Vector2(x0, y0) })
+                          Extensions.GenerateNextFloat(0.5, 1.5), [new Vector2(x0, y0), new Vector2(x0, y0)])
                   );
       });
 
@@ -85,7 +84,7 @@ public class SixLaborsCaptchaModule : ISixLaborsCaptchaModule
 
   }
 
-  private AffineTransformBuilder getRotation()
+  private AffineTransformBuilder GetRotation()
   {
     var random = new Random();
     var builder = new AffineTransformBuilder();
