@@ -2,7 +2,8 @@ namespace SixLaborsCaptcha.Core;
 
 /// <summary>
 /// Thread-safe, bounded, single-process <see cref="ICaptchaStore"/>. Expired challenges are swept periodically and,
-/// when the capacity is reached, the challenges closest to expiry are evicted first.
+/// when the capacity is reached, the oldest challenges are evicted first in O(1) (challenges share the same lifetime,
+/// so insertion order matches expiry order). Combine with rate limiting so a flood can't push out real users' challenges.
 /// </summary>
 public sealed class InMemoryCaptchaStore : ICaptchaStore
 {
@@ -12,13 +13,14 @@ public sealed class InMemoryCaptchaStore : ICaptchaStore
   private static readonly TimeSpan SweepInterval = TimeSpan.FromMinutes(1);
 
   private readonly ConcurrentDictionary<string, CaptchaStoreEntry> _entries = new(StringComparer.Ordinal);
+  private readonly ConcurrentQueue<(string Id, DateTimeOffset ExpiresAt)> _insertionOrder = new();
   private readonly TimeProvider _timeProvider;
   private readonly int _capacity;
   private long _nextSweepTicks;
 
   /// <summary>Creates a store.</summary>
   /// <param name="timeProvider">Clock used for expiry (defaults to <see cref="TimeProvider.System"/>).</param>
-  /// <param name="capacity">Maximum number of pending challenges; the ones closest to expiry are evicted first.</param>
+  /// <param name="capacity">Maximum number of pending challenges; the oldest are evicted first.</param>
   public InMemoryCaptchaStore(TimeProvider timeProvider = null, int capacity = DefaultCapacity)
   {
     ArgumentOutOfRangeException.ThrowIfLessThan(capacity, 1);
@@ -34,21 +36,17 @@ public sealed class InMemoryCaptchaStore : ICaptchaStore
   {
     ArgumentNullException.ThrowIfNull(entry);
 
+    // Full O(n) sweep at most once per interval, never per request.
     var now = _timeProvider.GetUtcNow();
-    if (now.UtcTicks >= Interlocked.Read(ref _nextSweepTicks) || _entries.Count >= _capacity)
-    {
-      Interlocked.Exchange(ref _nextSweepTicks, (now + SweepInterval).UtcTicks);
+    var nextSweep = Interlocked.Read(ref _nextSweepTicks);
+    if (now.UtcTicks >= nextSweep && Interlocked.CompareExchange(ref _nextSweepTicks, (now + SweepInterval).UtcTicks, nextSweep) == nextSweep)
       RemoveExpired(now);
-    }
 
-    var overflow = _entries.Count - _capacity + 1;
-    if (overflow > 0)
-    {
-      foreach (var victim in _entries.Values.OrderBy(e => e.ExpiresAt).Take(overflow))
-        _ = _entries.TryRemove(victim.Id, out _);
-    }
+    while (_entries.Count >= _capacity && _insertionOrder.TryDequeue(out var oldest))
+      TryRemoveExact(oldest.Id, oldest.ExpiresAt);
 
     _entries[entry.Id] = entry;
+    _insertionOrder.Enqueue((entry.Id, entry.ExpiresAt));
     return Task.CompletedTask;
   }
 
@@ -87,5 +85,17 @@ public sealed class InMemoryCaptchaStore : ICaptchaStore
       if (pair.Value.ExpiresAt <= now)
         _ = _entries.TryRemove(pair);
     }
+
+    // Drop queue entries for challenges that expired or were already consumed.
+    while (_insertionOrder.TryPeek(out var head) &&
+           (head.ExpiresAt <= now || !_entries.TryGetValue(head.Id, out var current) || current.ExpiresAt != head.ExpiresAt))
+      _ = _insertionOrder.TryDequeue(out _);
+  }
+
+  // Removes the entry only if it is still the same challenge (an id could have been saved again).
+  private void TryRemoveExact(string id, DateTimeOffset expiresAt)
+  {
+    if (_entries.TryGetValue(id, out var current) && current.ExpiresAt == expiresAt)
+      _ = _entries.TryRemove(new KeyValuePair<string, CaptchaStoreEntry>(id, current));
   }
 }

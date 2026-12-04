@@ -10,9 +10,9 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-26.04
+    # Read-only: this job also runs for pull requests, so it must not be able to mint publishing tokens.
     permissions:
       contents: read
-      id-token: write
 
     steps:
       - name: Checkout repository
@@ -50,15 +50,43 @@ jobs:
           dotnet pack src/SixLaborsCaptcha.Core/SixLaborsCaptcha.Core.csproj --configuration Release --no-build --output ./artifacts
           dotnet pack src/SixLaborsCaptcha.Mvc.Core/SixLaborsCaptcha.Mvc.Core.csproj --configuration Release --no-build --output ./artifacts
 
-      - name: Authenticate to NuGet.org (Trusted Publishing)
+      - name: Upload NuGet packages
         if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuget-packages
+          path: ./artifacts/*.nupkg
+          if-no-files-found: error
+
+  publish:
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-26.04
+    # Only this job (master pushes only) may request the OIDC token used for NuGet trusted publishing.
+    # Recommended: add `environment: nuget` with required reviewers and bind the trusted-publishing policy to it.
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Download NuGet packages
+        uses: actions/download-artifact@v4
+        with:
+          name: nuget-packages
+          path: ./artifacts
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Authenticate to NuGet.org (Trusted Publishing)
         id: nuget-login
         uses: NuGet/login@v1
         with:
           user: ali64b
 
       - name: Publish NuGet packages
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         env:
           NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: |

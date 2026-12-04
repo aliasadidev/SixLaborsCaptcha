@@ -180,6 +180,19 @@ public class CaptchaServiceTests
   }
 
   [Fact]
+  public async Task InMemoryCaptchaStore_WhenFlooded_StaysBoundedAndKeepsNewestChallenges()
+  {
+    var store = new InMemoryCaptchaStore(_time, capacity: 1_000);
+    for (var i = 0; i < 20_000; i++)
+      await store.SaveAsync(new CaptchaStoreEntry($"c{i}", [1], _time.Now.AddMinutes(2), 0));
+
+    Assert.Equal(1_000, store.Count);
+    Assert.Null(await store.RegisterAttemptAsync("c18999"));
+    Assert.NotNull(await store.RegisterAttemptAsync("c19000"));
+    Assert.NotNull(await store.RegisterAttemptAsync("c19999"));
+  }
+
+  [Fact]
   public void Constructor_WithInvalidOptions_Throws()
   {
     _ = Assert.Throws<ArgumentOutOfRangeException>(() => CreateService(o => o.MaxAttempts = 0));

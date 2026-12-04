@@ -4,14 +4,12 @@
 [![NuGet MVC](https://img.shields.io/nuget/v/SixLaborsCaptcha.Mvc.Core.svg?label=SixLaborsCaptcha.Mvc.Core)](https://www.nuget.org/packages/SixLaborsCaptcha.Mvc.Core/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/aliasadidev/SixLaborsCaptcha/master/samples/images/six-labors-captcha-1-opposite.gif?raw=true" alt="Motion captcha sample 1" width="240" />
-  <img src="https://raw.githubusercontent.com/aliasadidev/SixLaborsCaptcha/master/samples/images/six-labors-captcha-2-opposite.gif?raw=true" alt="Motion captcha sample 2" width="240" />
-  <img src="https://raw.githubusercontent.com/aliasadidev/SixLaborsCaptcha/master/samples/images/six-labors-captcha-3-opposite.gif?raw=true" alt="Motion captcha sample 3" width="240" />
-  <img src="https://raw.githubusercontent.com/aliasadidev/SixLaborsCaptcha/master/samples/images/six-labors-captcha-4-opposite.gif?raw=true" alt="Motion captcha sample 4" width="240" />
-  <br />
-  <em>Motion captchas (<code>ApplyMotionPreset()</code> + <code>MotionStyle.OppositeScroll</code>): every single frame is pure noise, the text is only visible while the animation plays.</em>
-</p>
+![Motion captcha sample 1](https://raw.githubusercontent.com/aliasadidev/SixLaborsCaptcha/master/samples/images/six-labors-captcha-1-opposite.gif)
+![Motion captcha sample 2](https://raw.githubusercontent.com/aliasadidev/SixLaborsCaptcha/master/samples/images/six-labors-captcha-2-opposite.gif)
+![Motion captcha sample 3](https://raw.githubusercontent.com/aliasadidev/SixLaborsCaptcha/master/samples/images/six-labors-captcha-3-opposite.gif)
+![Motion captcha sample 4](https://raw.githubusercontent.com/aliasadidev/SixLaborsCaptcha/master/samples/images/six-labors-captcha-4-opposite.gif)
+
+*Motion captchas (`ApplyMotionPreset()` + `MotionStyle.OppositeScroll`): every single frame is pure noise, the text is only visible while the animation plays.*
 
 **SixLaborsCaptcha** is a lightweight, cross-platform .NET library for generating image captchas using [SixLabors.ImageSharp](https://github.com/SixLabors/ImageSharp) and [SixLabors.ImageSharp.Drawing](https://github.com/SixLabors/ImageSharp.Drawing).
 
@@ -40,13 +38,13 @@
 ### SixLaborsCaptcha.Core
 
 ```bash
-dotnet add package SixLaborsCaptcha.Core --version 2.1.0
+dotnet add package SixLaborsCaptcha.Core --version 2.1.1
 ```
 
 ### SixLaborsCaptcha.Mvc.Core (ASP.NET Core)
 
 ```bash
-dotnet add package SixLaborsCaptcha.Mvc.Core --version 2.1.0
+dotnet add package SixLaborsCaptcha.Mvc.Core --version 2.1.1
 ```
 
 ---
@@ -374,12 +372,17 @@ builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     options.AddPolicy("captcha", ctx => RateLimitPartition.GetFixedWindowLimiter(
-        ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        ClientPartitionKey(ctx), // IPv4 address, or the IPv6 /64 prefix (see the sample)
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1) }));
 });
+app.UseForwardedHeaders(); // behind a proxy: configure KnownProxies/KnownNetworks
 app.UseRateLimiter();
 // [EnableRateLimiting("captcha")] on the captcha actions
 ```
+
+> Don't key the limit on the raw IP string: an IPv6 client controls a whole /64 (billions of addresses), so
+> per-address limits are trivial to bypass. Behind a reverse proxy, configure forwarded headers or every user
+> shares the proxy's single limit. Also cap overall concurrency (`GlobalLimiter`) so rendering can't exhaust the CPU.
 
 ### 6. Hardening checklist
 
@@ -483,6 +486,12 @@ dotnet format SixLaborsCaptcha.sln
 ---
 
 ## What's New
+
+### Version 2.1.1 - Dec 4, 2026
+#### Security
+* `InMemoryCaptchaStore`: O(1) oldest-first eviction at capacity (previously a full scan + sort on every save, which a flood of requests could exploit)
+* Sample & docs: rate limiting keyed on the IPv4 address / IPv6 /64 prefix (per-address IPv6 limits were trivially bypassable), forwarded-headers support behind proxies, and a global concurrency cap on rendering
+* CI: build/test job is read-only; only a master-push-only publish job can request the NuGet trusted-publishing token
 
 ### Version 2.1.0 - Dec 4, 2026
 #### Add
